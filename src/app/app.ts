@@ -16,14 +16,15 @@ interface MenuSection {
   bots: MenuBot[];
 }
 
-/** Sezione di menu di un bot: Crypto = bot 1-10, USA = bot 11 e successivi (11-14), il resto in "Altro". */
+/** Sezione di menu di un bot: Crypto = bot 1-10, USA = bot 11-16, Ita = bot 17-19, il resto in "Altro". */
 function sectionOf(schema: string): string {
   const n = Number(/^bot(\d+)$/i.exec(schema)?.[1]);
   if (!n) return 'Altro';
-  return n <= 10 ? 'Crypto' : 'USA';
+  if (n <= 10) return 'Crypto';
+  return n <= 16 ? 'USA' : 'Ita';
 }
 
-const SECTION_ORDER = ['Crypto', 'USA', 'Altro'];
+const SECTION_ORDER = ['Crypto', 'USA', 'Ita', 'Altro'];
 
 @Component({
   selector: 'app-root',

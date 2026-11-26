@@ -14,6 +14,14 @@ const ISO_DATE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/;
 const dateFormat = new Intl.DateTimeFormat('it-IT', { dateStyle: 'short', timeStyle: 'medium' });
 const numberFormat = new Intl.NumberFormat('it-IT', { maximumFractionDigits: 8 });
 
+/** Mette la colonna isin subito dopo symbol (anche se nel database è in fondo alla tabella). */
+function orderColumns(columns: string[]): string[] {
+  if (!columns.includes('symbol') || !columns.includes('isin')) return columns;
+  const others = columns.filter(c => c !== 'isin');
+  others.splice(others.indexOf('symbol') + 1, 0, 'isin');
+  return others;
+}
+
 @Component({
   selector: 'app-table-view',
   templateUrl: './table-view.html',
@@ -70,7 +78,7 @@ export class TableView {
   protected readonly rows = computed(() => this.state().data?.rows ?? []);
   protected readonly total = computed(() => this.state().data?.total ?? 0);
   protected readonly pageCount = computed(() => Math.max(1, Math.ceil(this.total() / this.pageSize())));
-  protected readonly columns = computed(() => (this.rows().length ? Object.keys(this.rows()[0]) : []));
+  protected readonly columns = computed(() => (this.rows().length ? orderColumns(Object.keys(this.rows()[0])) : []));
   protected readonly range = computed(() => {
     const first = (this.page() - 1) * this.pageSize() + 1;
     return { first, last: first + this.rows().length - 1 };
