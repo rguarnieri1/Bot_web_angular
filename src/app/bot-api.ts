@@ -31,9 +31,28 @@ export class BotApi {
     .get<TableInfo[]>(`${API_BASE_URL}/api/tables`)
     .pipe(shareReplay({ bufferSize: 1, refCount: false }));
 
-  rows(schema: string, table: string, page: number, pageSize: number): Observable<TablePage> {
-    return this.http.get<TablePage>(`${API_BASE_URL}/api/${schema}/${table}`, { params: { page, pageSize } });
+  rows(
+    schema: string,
+    table: string,
+    page: number,
+    pageSize: number,
+    sort: SortColumn[] = []
+  ): Observable<TablePage> {
+    const params: Record<string, string | number> = { page, pageSize };
+    if (sort.length) params['sort'] = sort.map(s => `${s.column}:${s.direction}`).join(',');
+    return this.http.get<TablePage>(`${API_BASE_URL}/api/${schema}/${table}`, { params });
   }
+}
+
+/** Una colonna dell'ordinamento: la posizione nell'elenco ne indica la priorità. */
+export interface SortColumn {
+  column: string;
+  direction: 'asc' | 'desc';
+}
+
+/** L'ordinamento multiplo delle colonne è attivo sui bot USA (da 11 a 16). */
+export function isSortable(schema: string): boolean {
+  return /^bot1[1-6]$/i.test(schema);
 }
 
 /** "bot1" -> "Bot 1" */

@@ -2,7 +2,7 @@ import { Component, computed, inject, input, linkedSignal, signal } from '@angul
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { catchError, map, of, scan, startWith, switchMap } from 'rxjs';
 
-import { BotApi, TablePage, schemaLabel, tableLabel } from './bot-api';
+import { BotApi, SortColumn, TablePage, isSortable, schemaLabel, tableLabel } from './bot-api';
 
 interface ViewState {
   loading: boolean;
@@ -45,9 +45,15 @@ export class TableView {
 
   protected readonly pageSizes = [25, 50, 100, 500];
   protected readonly pageSize = signal(50);
-  /** Torna a pagina 1 quando cambia tabella o dimensione pagina. */
+  protected readonly sortable = computed(() => isSortable(this.schema()));
+  /** Colonne ordinate, in ordine di priorità; si azzera quando cambia tabella. */
+  protected readonly sort = linkedSignal<string, SortColumn[]>({
+    source: () => `${this.schema()}/${this.table()}`,
+    computation: () => []
+  });
+  /** Torna a pagina 1 quando cambia tabella, dimensione pagina o ordinamento. */
   protected readonly page = linkedSignal({
-    source: () => `${this.schema()}/${this.table()}/${this.pageSize()}`,
+    source: () => ({ table: `${this.schema()}/${this.table()}`, size: this.pageSize(), sort: this.sort() }),
     computation: () => 1
   });
   private readonly reload = signal(0);
@@ -57,13 +63,14 @@ export class TableView {
     table: this.table(),
     page: this.page(),
     pageSize: this.pageSize(),
+    sort: this.sort(),
     reload: this.reload()
   }));
 
   protected readonly state = toSignal(
     toObservable(this.query).pipe(
       switchMap(q =>
-        this.api.rows(q.schema, q.table, q.page, q.pageSize).pipe(
+        this.api.rows(q.schema, q.table, q.page, q.pageSize, q.sort).pipe(
           map((data): ViewState => ({ loading: false, error: null, data })),
           catchError(err =>
             of<ViewState>({
@@ -103,6 +110,44 @@ export class TableView {
 
   protected setPageSize(value: string): void {
     this.pageSize.set(Number(value));
+  }
+
+  /**
+   * Ogni clic fa ruotare la colonna: crescente, decrescente, nessun ordine.
+   * Un clic semplice ordina solo per quella colonna; con Ctrl o Maiusc la aggiunge
+   * alle altre mantenendone la priorità.
+   */
+  protected toggleSort(column: string, event: MouseEvent): void {
+    const multi = event.ctrlKey || event.metaKey || event.shiftKey;
+    this.sort.update(list => {
+      const current = list.find(s => s.column === column);
+      const next: SortColumn | null = !current
+        ? { column, direction: 'asc' }
+        : current.direction === 'asc'
+          ? { column, direction: 'desc' }
+          : null;
+      if (!multi) {
+        // Se prima erano ordinate più colonne, il clic semplice riparte da questa.
+        if (list.length > 1) return [{ column, direction: 'asc' }];
+        return next ? [next] : [];
+      }
+      if (!current) return [...list, next!];
+      return next ? list.map(s => (s === current ? next : s)) : list.filter(s => s !== current);
+    });
+  }
+
+  protected clearSort(): void {
+    this.sort.set([]);
+  }
+
+  /** Posizione (da 0) della colonna nell'ordinamento, -1 se non ordinata. */
+  protected sortIndex(column: string): number {
+    return this.sort().findIndex(s => s.column === column);
+  }
+
+  protected ariaSort(column: string): 'ascending' | 'descending' | null {
+    const direction = this.sort()[this.sortIndex(column)]?.direction;
+    return direction ? (direction === 'asc' ? 'ascending' : 'descending') : null;
   }
 
   protected header(column: string): string {

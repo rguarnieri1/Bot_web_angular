@@ -8,7 +8,13 @@
       }
     </p>
   </div>
-  <button type="button" (click)="refresh()" [disabled]="state().loading">Aggiorna</button>
+  <div class="actions">
+    @if (sortable()) {
+      <span class="hint">Clic sull’intestazione per ordinare · Ctrl/Maiusc + clic per più colonne</span>
+      <button type="button" (click)="clearSort()" [disabled]="!sort().length">Azzera ordinamento</button>
+    }
+    <button type="button" (click)="refresh()" [disabled]="state().loading">Aggiorna</button>
+  </div>
 </header>
 
 @if (state().error; as error) {
@@ -23,7 +29,23 @@
       <thead>
         <tr>
           @for (column of columns(); track column) {
-            <th scope="col">{{ header(column) }}</th>
+            <th scope="col" [attr.aria-sort]="ariaSort(column)">
+              @if (sortable()) {
+                <button type="button" class="sort" (click)="toggleSort(column, $event)">
+                  {{ header(column) }}
+                  @if (sortIndex(column) >= 0) {
+                    <span class="mark" aria-hidden="true">
+                      {{ ariaSort(column) === 'ascending' ? '▲' : '▼' }}
+                      @if (sort().length > 1) {
+                        <sup>{{ sortIndex(column) + 1 }}</sup>
+                      }
+                    </span>
+                  }
+                </button>
+              } @else {
+                {{ header(column) }}
+              }
+            </th>
           }
         </tr>
       </thead>
