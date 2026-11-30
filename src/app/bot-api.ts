@@ -50,9 +50,9 @@ export interface SortColumn {
   direction: 'asc' | 'desc';
 }
 
-/** L'ordinamento multiplo delle colonne è attivo sui bot USA (da 11 a 16). */
+/** L'ordinamento multiplo delle colonne è attivo sui bot da 1 a 16. */
 export function isSortable(schema: string): boolean {
-  return /^bot1[1-6]$/i.test(schema);
+  return /^bot([1-9]|1[0-6])$/i.test(schema);
 }
 
 /** "bot1" -> "Bot 1" */
