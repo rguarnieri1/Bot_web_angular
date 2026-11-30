@@ -14,12 +14,21 @@ const ISO_DATE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/;
 const dateFormat = new Intl.DateTimeFormat('it-IT', { dateStyle: 'short', timeStyle: 'medium' });
 const numberFormat = new Intl.NumberFormat('it-IT', { maximumFractionDigits: 8 });
 
-/** Mette la colonna isin subito dopo symbol (anche se nel database è in fondo alla tabella). */
+/**
+ * Mette la colonna isin subito dopo symbol (anche se nel database è in fondo alla tabella)
+ * e la colonna nomeTitolo, se presente, per prima a sinistra.
+ */
 function orderColumns(columns: string[]): string[] {
-  if (!columns.includes('symbol') || !columns.includes('isin')) return columns;
-  const others = columns.filter(c => c !== 'isin');
-  others.splice(others.indexOf('symbol') + 1, 0, 'isin');
-  return others;
+  const ordered = [...columns];
+  if (ordered.includes('symbol') && ordered.includes('isin')) {
+    ordered.splice(ordered.indexOf('isin'), 1);
+    ordered.splice(ordered.indexOf('symbol') + 1, 0, 'isin');
+  }
+  if (ordered.includes('nomeTitolo')) {
+    ordered.splice(ordered.indexOf('nomeTitolo'), 1);
+    ordered.unshift('nomeTitolo');
+  }
+  return ordered;
 }
 
 @Component({
@@ -97,6 +106,7 @@ export class TableView {
   }
 
   protected header(column: string): string {
+    if (column === 'nomeTitolo') return 'Nome titolo';
     return column.charAt(0).toUpperCase() + column.slice(1);
   }
 
