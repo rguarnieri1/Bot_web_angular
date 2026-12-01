@@ -16,7 +16,7 @@ const numberFormat = new Intl.NumberFormat('it-IT', { maximumFractionDigits: 8 }
 
 /**
  * Mette la colonna isin subito dopo symbol (anche se nel database è in fondo alla tabella)
- * e la colonna nomeTitolo, se presente, per prima a sinistra.
+ * e la colonna nomeTitolo, se presente, per prima a sinistra, seguita da signalCandleTime.
  */
 function orderColumns(columns: string[]): string[] {
   const ordered = [...columns];
@@ -27,6 +27,10 @@ function orderColumns(columns: string[]): string[] {
   if (ordered.includes('nomeTitolo')) {
     ordered.splice(ordered.indexOf('nomeTitolo'), 1);
     ordered.unshift('nomeTitolo');
+    if (ordered.includes('signalCandleTime')) {
+      ordered.splice(ordered.indexOf('signalCandleTime'), 1);
+      ordered.splice(1, 0, 'signalCandleTime');
+    }
   }
   return ordered;
 }
