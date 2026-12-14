@@ -1,10 +1,10 @@
 import { Routes } from '@angular/router';
 
-import { Home } from './home';
 import { TableView } from './table-view';
 
 export const routes: Routes = [
-  { path: '', component: Home, title: 'Bot – Dati' },
+  // Home: i dati della tabella dbo.bots (modello Bot di Bot_web_api).
+  { path: '', component: TableView, title: 'Bot – Dati', data: { schema: 'dbo', table: 'bots', heading: 'Home' } },
   { path: ':schema/:table', component: TableView },
   { path: '**', redirectTo: '' }
 ];

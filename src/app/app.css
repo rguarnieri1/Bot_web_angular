@@ -26,6 +26,28 @@ summary {
   border-radius: 6px;
 }
 
+/* Voci di primo livello: il link Home e le sezioni. */
+.top {
+  display: block;
+  border-radius: 6px;
+  text-decoration: none;
+}
+
+.top:hover {
+  background: var(--hover);
+}
+
+.top.active {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.top:not(.active),
+.section > summary {
+  color: var(--muted);
+}
+
+.top,
 .section > summary {
   margin: 8px 0 2px;
   padding: 6px 10px;
@@ -33,7 +55,6 @@ summary {
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--muted);
 }
 
 .bot {

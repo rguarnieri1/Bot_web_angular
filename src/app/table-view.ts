@@ -43,9 +43,11 @@ function orderColumns(columns: string[]): string[] {
 export class TableView {
   private readonly api = inject(BotApi);
 
-  /** Parametri di rotta (:schema/:table), collegati dal router. */
+  /** Parametri di rotta (:schema/:table) o dati della rotta, collegati dal router. */
   readonly schema = input.required<string>();
   readonly table = input.required<string>();
+  /** Titolo al posto di "Bot N · Tabella" (usato dalla Home). */
+  readonly heading = input<string>();
 
   protected readonly pageSizes = [25, 50, 100, 500];
   protected readonly pageSize = signal(50);
@@ -94,7 +96,9 @@ export class TableView {
     { initialValue: { loading: true, error: null, data: null } as ViewState }
   );
 
-  protected readonly title = computed(() => `${schemaLabel(this.schema())} · ${tableLabel(this.schema(), this.table())}`);
+  protected readonly title = computed(
+    () => this.heading() || `${schemaLabel(this.schema())} · ${tableLabel(this.schema(), this.table())}`
+  );
   protected readonly rows = computed(() => this.state().data?.rows ?? []);
   protected readonly total = computed(() => this.state().data?.total ?? 0);
   protected readonly pageCount = computed(() => Math.max(1, Math.ceil(this.total() / this.pageSize())));
